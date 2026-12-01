@@ -414,9 +414,12 @@ cinco patrones**, y el movimiento que los expresa rota de bloque a bloque:
 | Jalón vertical | Pull-Up lastrado · Chin-Up lastrado · Neutral-Grip Pull-Up · Lat Pulldown pesado |
 | Empuje vertical | Overhead Press · Push Press · Landmine Press · Seated DB Press (con respaldo) · Single-Arm KB Press |
 
-⚠️ **Equipo que NO existe y por tanto no es variante legítima (confirmado por el
-atleta 2026-10-06): Safety Bar, Hack Squat y Zercher Squat.** No programar
-ninguna de las tres. Tampoco el **Z Press** mientras el episodio de psoas/lumbar
+⚠️ **La tabla es el menú general; el equipo que manda es el que declara el
+perfil del atleta.** Antes de elegir variante, descarta las que el perfil marque
+como no disponibles. Para el atleta original (confirmado 2026-10-06): **no hay
+Safety Bar, Hack Squat ni Trap Bar, y no hace Zercher Squat** — no programar
+ninguna. Su bisagra se elige entre RDL con barra, peso muerto convencional, Good
+Morning y Single-Leg RDL. Tampoco el **Z Press** mientras el episodio de psoas/lumbar
 esté activo: sentado sin respaldo y con isquios tensos fuerza retroversión
 pélvica y carga el lumbar justo donde no conviene — para empuje vertical en ese
 contexto, usar Seated DB Press con respaldo o Single-Arm KB Press de pie.

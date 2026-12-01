@@ -1,4 +1,4 @@
-import { addDaysISO, blockPosition, isSunday } from "@/lib/dates";
+import { addDaysISO, blockPosition, daysBetween, isSunday } from "@/lib/dates";
 
 export interface BlockDaySession {
   day_offset: number;
@@ -207,5 +207,31 @@ export function enforceWeekStructure(plan: BlockPlan, startDateISO: string) {
       byDay.set(free, { ...s, day_offset: free });
     }
     week.sessions = offsets.filter((o) => byDay.has(o)).map((o) => byDay.get(o)!);
+  }
+}
+
+const BEFORE_START_SUMMARY =
+  "El bloque arrancó a media semana: este día ya había pasado cuando se activó. No cuenta para la constancia.";
+
+// A block that starts in the current week has days that were already over when
+// it was generated. Left as training days they would show up as "no entrenada"
+// and drag adherence down for sessions that never existed. Marking them as rest
+// keeps them out of the count without pretending they were trained.
+export function blankDaysBefore(plan: BlockPlan, startDateISO: string, firstRealDayISO: string) {
+  const gone = daysBetween(startDateISO, firstRealDayISO); // number of days already past
+  if (gone <= 0) return;
+  for (const week of plan.weeks) {
+    if (!Array.isArray(week?.sessions)) continue;
+    week.sessions = week.sessions.map((s) =>
+      s.day_offset <= gone ? { day_offset: s.day_offset, type: "descanso", summary: BEFORE_START_SUMMARY } : s
+    );
+    if (week.week_number === 1) {
+      for (let o = 1; o <= Math.min(gone, 7); o++) {
+        if (!week.sessions.some((s) => s.day_offset === o)) {
+          week.sessions.push({ day_offset: o, type: "descanso", summary: BEFORE_START_SUMMARY });
+        }
+      }
+      week.sessions.sort((a, b) => a.day_offset - b.day_offset);
+    }
   }
 }

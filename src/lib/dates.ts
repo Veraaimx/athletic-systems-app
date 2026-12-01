@@ -23,6 +23,16 @@ export function nextMonday(fromISO: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+// The Monday of the week `fromISO` falls in (itself if it's already Monday).
+// Used when the athlete wants a block to start in the week already under way
+// instead of waiting for the next Monday.
+export function mondayOfWeek(fromISO: string): string {
+  const d = new Date(fromISO + "T00:00:00Z");
+  const dow = d.getUTCDay(); // 0=Sun..6=Sat
+  d.setUTCDate(d.getUTCDate() - ((dow + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
 // Every date in this app is a date-only string parsed as UTC midnight, so day
 // arithmetic never drifts with the server's timezone — only `todayISO()` knows
 // about the athlete's timezone, and it's the single entry point for "now".

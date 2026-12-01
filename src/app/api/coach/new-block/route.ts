@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
 import { askEngine, parseJsonResponse } from "@/lib/claude";
-import { todayISO, nextMonday } from "@/lib/dates";
-import { adjustmentsForPrompt, enforceWeekStructure, type BlockPlan } from "@/lib/blockPlan";
+import { todayISO, nextMonday, mondayOfWeek, weekdayName, daysBetween } from "@/lib/dates";
+import { adjustmentsForPrompt, enforceWeekStructure, blankDaysBefore, type BlockPlan } from "@/lib/blockPlan";
 
 interface SessionLogRow {
   rpe: number | null;
@@ -172,8 +172,12 @@ export async function GET() {
 // Generates a *proposal* for the next block. Does not activate it —
 // the athlete confirms via PUT /api/coach/new-block before it goes live,
 // matching the "recommendation, athlete decides" rule in the engine docs.
-export async function POST() {
+export async function POST(request: Request) {
   const supabase = await createClient();
+  const body = await request.json().catch(() => ({}));
+  // Explicit athlete choice: start in the week already under way instead of
+  // waiting for next Monday (coming back from a break, or restructuring mid-week).
+  const startThisWeek = body?.start === "this_week";
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -275,7 +279,18 @@ export async function POST() {
 
   // Blocks always start on Monday — keeps "Semana N" as a clean Mon-Sun calendar
   // week instead of a partial week anchored to whatever day it's activated on.
-  const assumedStartDate = nextMonday(todayISO());
+  const today = todayISO();
+  const assumedStartDate = startThisWeek ? mondayOfWeek(today) : nextMonday(today);
+  const daysGone = Math.max(0, daysBetween(assumedStartDate, today));
+  const midWeekNote = daysGone
+    ? `
+OJO — ESTE BLOQUE ARRANCA A MEDIA SEMANA. Hoy es ${weekdayName(today)} ${today}: los primeros
+${daysGone} día(s) de la Semana 1 (day_offset 1 a ${daysGone}) ya pasaron y no se entrenaron con este
+plan. No pongas ahí nada que importe (medición, sesión clave): la app los marca como fuera del plan.
+Arma la Semana 1 con los días que quedan, desde el day_offset ${daysGone + 1}, y si eso obliga a
+recortar o reacomodar algo, dilo en "focus_notes".
+`
+    : "";
 
   const prompt = `
 Genera la propuesta del SIGUIENTE bloque de 4 semanas para este atleta.
@@ -284,6 +299,7 @@ El bloque arranca el ${assumedStartDate}, que es lunes. En cada semana el primer
 day_offset es lunes y el séptimo es domingo (Semana 1: 1-7, Semana 2: 8-14, Semana 3:
 15-21, Semana 4: 22-28).
 
+${midWeekNote}
 LA SEMANA LA ARMAS TÚ. No hay una plantilla fija: constrúyela a partir de los compromisos
 fijos que declare el perfil y la meta vigente (clases con horario, días en que el atleta
 ya corre o sale por su cuenta, equipo disponible, días reales por semana) y del reparto
@@ -421,6 +437,7 @@ Responde SOLO con un JSON con esta forma exacta:
 
   try {
     enforceWeekStructure(plan, assumedStartDate);
+    blankDaysBefore(plan, assumedStartDate, today);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
@@ -442,11 +459,16 @@ export async function PUT(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
-  const { proposal } = await request.json();
-  const startDate = nextMonday(todayISO());
+  const { proposal, start_date } = await request.json();
+  const today = todayISO();
+  // The client echoes back the start date the proposal was generated for. Only
+  // two values are ever valid — this week's Monday or the next one — so anything
+  // else falls back to the default instead of being trusted.
+  const startDate = start_date === mondayOfWeek(today) ? mondayOfWeek(today) : nextMonday(today);
   // Re-run in case the proposal was generated on a different day than it's being
   // activated on — keeps every session on a real day of its week and Sunday on rest either way.
   enforceWeekStructure(proposal, startDate);
+  blankDaysBefore(proposal, startDate, today);
 
   await supabase.from("blocks").update({ status: "closed" }).eq("status", "active");
 

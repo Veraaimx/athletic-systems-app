@@ -282,6 +282,7 @@ function BlockPageContent() {
   const [proposalStartDate, setProposalStartDate] = useState<string>(new Date().toISOString().slice(0, 10));
   const [loading, setLoading] = useState(false);
   const [activated, setActivated] = useState(false);
+  const [startThisWeek, setStartThisWeek] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadAgenda = useCallback(() => {
@@ -296,7 +297,11 @@ function BlockPageContent() {
     setError(null);
     setActivated(false);
     try {
-      const res = await fetch("/api/coach/new-block", { method: "POST" });
+      const res = await fetch("/api/coach/new-block", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(startThisWeek ? { start: "this_week" } : {}),
+      });
       const text = await res.text();
       let data: { proposal?: BlockProposal; assumedStartDate?: string; error?: string };
       try {
@@ -316,7 +321,7 @@ function BlockPageContent() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [startThisWeek]);
 
   useEffect(() => {
     loadAgenda();
@@ -330,7 +335,7 @@ function BlockPageContent() {
     const res = await fetch("/api/coach/new-block", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ proposal }),
+      body: JSON.stringify({ proposal, start_date: proposalStartDate }),
     });
     if (res.ok) {
       setActivated(true);
@@ -424,6 +429,16 @@ function BlockPageContent() {
             Genera una propuesta y revísala antes de activarla — el sistema recomienda, tú decides.
             Al activarla, reemplaza el bloque activo actual.
           </p>
+
+          <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12 }}>
+            <input
+              type="checkbox"
+              checked={startThisWeek}
+              onChange={(e) => setStartThisWeek(e.target.checked)}
+              style={{ width: "auto" }}
+            />
+            Empezar esta semana, no el próximo lunes
+          </label>
 
           <button onClick={generateProposal} disabled={loading} style={{ marginTop: 12 }}>
             {loading ? "Generando…" : "Generar propuesta de bloque"}

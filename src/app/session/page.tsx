@@ -810,7 +810,7 @@ function SessionPageContent() {
               {restDay?.summary ?? agendaDay?.summary ?? "Sin entrenamiento programado."}
             </p>
             <p className="muted" style={{ marginTop: 10 }}>
-              El domingo es descanso completo. La adaptación pasa aquí, no solo bajo la barra.
+              Día de descanso completo. La adaptación pasa aquí, no solo bajo la barra.
             </p>
             {!agendaDay?.isFuture && (
               <button onClick={() => generateFor(true)} disabled={generating} style={{ marginTop: 12 }}>

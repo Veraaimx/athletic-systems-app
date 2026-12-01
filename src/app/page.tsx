@@ -83,7 +83,7 @@ export default function HomePage() {
 
   // Pre-session check-in
   const [energy, setEnergy] = useState(3);
-  const [checkinSleep, setCheckinSleep] = useState("7");
+  const [checkinSleep, setCheckinSleep] = useState("");
   const [sorenessPain, setSorenessPain] = useState("");
   const [specialContext, setSpecialContext] = useState("");
   const [trendHint, setTrendHint] = useState<string | null>(null);
@@ -144,7 +144,7 @@ export default function HomePage() {
           force,
           checkin: {
             energy,
-            sleep_hours: Number(checkinSleep),
+            sleep_hours: checkinSleep ? Number(checkinSleep) : null,
             soreness_pain: sorenessPain,
             special_context: specialContext,
           },
@@ -225,7 +225,7 @@ export default function HomePage() {
             </p>
           )}
           <Field label="Horas de sueño anoche">
-            <input type="number" value={checkinSleep} onChange={(e) => setCheckinSleep(e.target.value)} min={0} max={14} />
+            <input type="number" inputMode="decimal" step="0.5" placeholder="7.5" value={checkinSleep} onChange={(e) => setCheckinSleep(e.target.value)} min={0} max={14} />
           </Field>
           <Field label="Dolor / molestias ahora (opcional)">
             <input value={sorenessPain} onChange={(e) => setSorenessPain(e.target.value)} placeholder="Ej: rodilla un poco sensible" />

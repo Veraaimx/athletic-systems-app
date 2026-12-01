@@ -31,7 +31,7 @@ interface PlannedSession {
 
 interface CheckIn {
   energy: number; // 1-5
-  sleep_hours: number;
+  sleep_hours: number | null;
   soreness_pain: string;
   special_context: string;
 }
@@ -45,7 +45,7 @@ function checkinBlock(checkin: CheckIn | null): string {
   return `
 Check-in de HOY que el atleta acaba de llenar (informativo — ver regla abajo):
 - Energía hoy (1-5, 1=muy bajo): ${checkin.energy}
-- Horas de sueño anoche: ${checkin.sleep_hours}
+- Horas de sueño anoche: ${checkin.sleep_hours ?? "no las reportó"}
 - Dolor/molestias ahora mismo: ${checkin.soreness_pain || "ninguna reportada"}
 - Contexto especial de hoy (tiempo disponible, eventos, etc.): ${checkin.special_context || "ninguno"}
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Inter } from "next/font/google";
 import "./globals.css";
 import { Sidebar, BottomNav } from "@/components/AppNav";
 
@@ -14,12 +14,6 @@ const sans = Inter({
   subsets: ["latin"],
 });
 
-const mono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-});
-
 export const metadata: Metadata = {
   title: "AST — Athletic Systems Training",
   description: "Tu sistema de entrenamiento personal",
@@ -31,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="es" className={`${display.variable} ${sans.variable}`}>
       <body>
         <div className="app-shell">
           <Sidebar />
