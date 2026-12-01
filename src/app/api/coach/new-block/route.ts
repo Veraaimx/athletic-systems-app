@@ -316,6 +316,11 @@ Cómo escribir cada día:
   programa: se menciona.
 - Nombra en el summary la variante concreta de cada patrón de fuerza del día (ej. "Back
   Squat", no "sentadilla"): la sesión diaria usa exactamente la que quede escrita aquí.
+- Summary corto: máximo ~90 palabras por día. Di la variante y la carga de arranque de
+  cada patrón, el formato y los movimientos del conditioning, los accesorios por nombre, y
+  si el día es flexible o de medición. Sin warm-up, sin cooldown, sin "para qué" por
+  ejercicio: el detalle serie por serie lo arma la sesión de cada día. Un plan más largo
+  no cabe en el tiempo de respuesta y se pierde entero.
 - Incluye 1 sesión type "descanso" por semana, en domingo: descanso completo. Nunca
   propongas 7 días de entrenamiento.
 - Marca en el summary 1-2 sesiones por semana como flexibles (candidatas a saltarse sin
@@ -387,6 +392,16 @@ rotación de fuerza"), con los números que ahí aparecen:
   conservan su movimiento testigo.
 Si no cumples alguna, corrige el plan antes de responder. Declara en "focus_notes"
 qué rotó, qué quedó como testigo y qué movimientos son nuevos.
+
+LO QUE EL ATLETA PIDE POR NOMBRE VA PRIMERO. Si el perfil o la meta nombran una
+herramienta o familia de movimientos como preferida (por ejemplo "uso mucho X en
+todas sus variantes"), o tu metodología marca movimientos como "los que el atleta
+ya usa", esos tienen prioridad sobre el resto del banco al llenar conditioning,
+accesorios y, donde aplique, la variante de un patrón: deben aparecer TODAS las
+semanas, con variantes DISTINTAS entre días y entre semanas — no la misma una y
+otra vez. Usar solo una o dos variantes de una familia que el atleta pidió amplia
+es incumplir. En "focus_notes" lista por nombre cuáles variantes de esa familia
+usaste y en qué día.
 
 ASESORA. En "focus_notes" incluye además, si aplica: los huecos que ves en lo que
 el atleta hace o pide, lo que cambiaste respecto a lo que él esperaría y por qué,
