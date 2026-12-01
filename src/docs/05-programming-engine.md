@@ -244,6 +244,46 @@ necesite, igual que cualquier otro ejercicio.
   redes — al programarlo, aplicar la regla de atribución de origen (describir la
   mecánica paso a paso, porque no hay nombre estándar que buscar).
 
+- **Landmine — ampliación (2026-12-01, movimientos que el atleta ya usa).** Los
+  trajo el atleta de dos rutinas de Christian Castaño (Instagram
+  **@christiancastano**: «Landmine Full Body», 2026-08-20, y «Landmine Leg
+  Workout», 2026-08-13). Al programar cualquiera, citar esa cuenta como origen y
+  dar el cue de ejecución. Dosis de referencia de la fuente: 3-4 series de 8-12
+  por lado; se ajusta a la semana del bloque.
+  - *Cuerpo completo / potencia:* **Landmine Lunge to Rotational Press**
+    (zancada profunda y, al subir, rotar el tronco para empujar la barra) ·
+    **Landmine Alternating Thruster** (sentadilla profunda y empuje arriba,
+    cambiando de brazo en cada rep) · **Landmine Hang Clean to Press** (cargada
+    desde la bisagra y empuje en un solo gesto, a una mano) · **Landmine
+    Get-Up** (de rodillas a de pie manteniendo la barra empujada: control de
+    core y estabilidad).
+  - *Tirón y empuje:* **Landmine Single-Arm Row** (bisagra, jalar el extremo de
+    la barra al torso) · **Landmine Push-Up Fly** (push-up con una mano sobre el
+    extremo cargado y, al subir, rodar el disco hacia afuera: pecho, hombro y
+    core).
+  - *Core rotacional:* **Landmine Trunk Rotation** (de pie, brazos extendidos,
+    llevar la barra de lado a lado; es la Landmine Rotation ya listada, con
+    brazos largos).
+  - *Pierna:* **Landmine Goblet Squat** (extremo de la barra al pecho) ·
+    **Landmine Hack Squat** (espalda apoyada en el disco, sentadilla profunda;
+    **no es la máquina Hack Squat**, que el atleta no tiene) · **Landmine
+    Deficit Deadlift** (pies elevados para ganar rango) · **Landmine Deficit
+    Bulgarian Split Squat** (pie delantero elevado, trasero en banco) ·
+    **Landmine Single-Leg Hip Thrust** (espalda alta en banco, empuje con un
+    talón) · **Landmine Lateral Lunge** (paso amplio al lado, cadera atrás) ·
+    **Landmine Alternating Reverse Lunge** (desde déficit) · **Landmine
+    Single-Leg Deficit RDL** (bisagra a una pierna, elevado).
+  - *Dónde encajan:* los de pierna pueden ser la **variante del patrón** del
+    bloque (Goblet/Hack Squat para sentadilla; Deficit Deadlift y Single-Leg
+    RDL para bisagra; Bulgarian, Reverse y Lateral Lunge para unilateral) o
+    accesorios del día de pierna; los de cuerpo completo van al día atlético y
+    a circuitos; Row, Push-Up Fly y Trunk Rotation sirven en los bloques cortos
+    de los días de carrera porque no cargan las piernas. Con el episodio
+    lumbar reciente: en los de déficit, empezar sin elevación y ganar rango
+    por semanas; Hang Clean to Press y Thruster entran con carga ligera.
+  - Los de déficit necesitan cuñas o discos para elevar los pies: si el perfil
+    no declara con qué, programarlos sin déficit y decirlo.
+
 **En espera (no programar todavía):** Handstand Walk, Bar/Ring Muscle-Up, Pistol
 Squat — habilidades de alta demanda de hombro/rodilla; reevaluar cuando la rodilla
 izquierda y el hombro derecho estén sin molestia sostenida por varios bloques.
