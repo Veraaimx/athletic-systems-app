@@ -127,7 +127,7 @@ Responde SOLO con un JSON con esta forma exacta:
 }
 `.trim();
 
-  const raw = await askEngine(prompt, 2048);
+  const raw = await askEngine(prompt, 2048, "low");
   const parsed = parseJsonResponse<{
     coach_message: string;
     ready_to_finalize: boolean;

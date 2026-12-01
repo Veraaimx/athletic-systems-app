@@ -8,8 +8,18 @@ if (!apiKey) {
 
 const anthropic = new Anthropic({ apiKey });
 
-const MODEL = "claude-sonnet-4-6";
+const MODEL = "claude-sonnet-5-5";
 
+// How hard the model thinks before answering. On Claude Sonnet 5.5 thinking is
+// always on and effort is the only dial; the API default ("high") is tuned for
+// long agentic work and is slower than these single-shot JSON calls need.
+export type Effort = "low" | "medium" | "high";
+
+// Thinking is billed against max_tokens even though its text isn't returned, so
+// every call gets this much room on top of what the answer itself needs —
+// otherwise a small budget (the goal chat asks for 2048) can be spent entirely
+// on thinking and come back with a truncated answer.
+const THINKING_HEADROOM = 8000;
 function buildSystemPrompt() {
   return [
     "Eres el coach de Athletic Systems: un entrenador con criterio propio, no un programa que",
@@ -51,20 +61,27 @@ function buildSystemPrompt() {
   ].join("\n");
 }
 
-export async function askEngine(userPrompt: string, maxTokens = 4096): Promise<string> {
+export async function askEngine(userPrompt: string, maxTokens = 4096, effort: Effort = "medium"): Promise<string> {
   // Streamed rather than a single blocking call: the SDK requires streaming for
   // requests it estimates could run past 10 minutes, which large max_tokens values
   // (e.g. a full 4-week block with detailed sessions) can trigger. .stream() +
   // .finalMessage() still gives back the complete message once done, so callers
   // don't need to change.
-  const stream = anthropic.messages.stream({
+  const stream = anthropic.beta.messages.stream({
     model: MODEL,
-    max_tokens: maxTokens,
-    // The system prompt (tone rules + docs canon 01-05) is identical on every call,
+    max_tokens: maxTokens + THINKING_HEADROOM,
+    output_config: { effort },
+    // If a safety classifier declines the request, the API re-runs it on a
+    // fallback model inside the same call instead of returning a refusal.
+    betas: ["server-side-fallback-2026-07-01"],
+    // (The installed SDK only types the array form; for this model the array may
+    // name only claude-sonnet-5.)
+    fallbacks: [{ model: "claude-sonnet-5" }],
+    // The system prompt (tone rules + docs canon) is identical on every call,
     // for every user. Marking it as an ephemeral cache breakpoint means repeat calls
-    // within the TTL window pay ~10% of input price for these ~6.8k tokens instead
-    // of full price — 1h TTL (vs. the 5m default) widens the window across users as
-    // the app moves from single- to multi-user.
+    // within the TTL window pay a fraction of input price for it instead of full
+    // price — 1h TTL (vs. the 5m default) widens the window across users as the app
+    // moves from single- to multi-user.
     system: [
       {
         type: "text",
@@ -77,11 +94,23 @@ export async function askEngine(userPrompt: string, maxTokens = 4096): Promise<s
 
   const response = await stream.finalMessage();
 
-  const block = response.content[0];
-  if (block.type !== "text") {
+  if (response.stop_reason === "refusal") {
+    throw new Error("El modelo declinó responder esta solicitud.");
+  }
+  if (response.stop_reason === "max_tokens") {
+    throw new Error("La respuesta se cortó por longitud antes de terminar.");
+  }
+
+  // Read by block type, not position: with thinking on, the response starts
+  // with a thinking block and the answer is the text block after it.
+  const text = response.content
+    .filter((block) => block.type === "text")
+    .map((block) => (block.type === "text" ? block.text : ""))
+    .join("");
+  if (!text) {
     throw new Error("Unexpected response type from Claude");
   }
-  return block.text;
+  return text;
 }
 
 export function parseJsonResponse<T>(raw: string): T {

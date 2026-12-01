@@ -82,7 +82,7 @@ SOLO con un JSON con esta forma exacta:
 }
 `.trim();
 
-  const raw = await askEngine(prompt, 4096);
+  const raw = await askEngine(prompt, 4096, "low");
   const synthesis = parseJsonResponse<SynthesisResult>(raw);
 
   const { data: saved, error } = await supabase
