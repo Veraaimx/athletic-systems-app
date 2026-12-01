@@ -233,27 +233,18 @@ yoga con instructora según el bloque activo: ${plannedDay.summary}
 
 ${catchUp}
 
-La yoga NO se programa (es instructor-led). Genera el complemento post-clase de este mismo día,
-que tiene DOS partes y un tope total de 25 minutos (ver "Yoga" en el perfil del atleta y en la
-metodología de programación):
+La clase de yoga NO se programa (la da una instructora). Genera el trabajo de gym que el
+resumen de arriba indica para este mismo día — ese resumen es el plan del bloque y manda
+sobre cualquier ejemplo de la metodología: respeta las partes, el enfoque y el tiempo que
+señale. Solo si el resumen no detalla nada, arma un complemento corto de baja-media fatiga
+según la sección "Yoga" de tu metodología y lo que el perfil declare.
 
-PARTE 1 — Flow KB compacto (~12 min): movilidad-fuerza-resistencia de baja-media fatiga (no compite
-con los días de fuerza pesada). Toma los movimientos del "Banco de vocabulario de movimiento" de tu
-metodología, priorizando las categorías de rotación de torso y core/control lumbar. NO te limites a
-los movimientos que ya aparecen en los logs: los días de yoga son de baja fatiga sistémica y son el
-lugar más seguro del bloque para introducir vocabulario nuevo. Si un movimiento no es de nombre
-universalmente conocido, incluye en sus "notes" 1-2 líneas de cómo ejecutarlo (posición inicial →
-acción → qué cuidar) — el atleta ya reportó no poder encontrar uno en video.
+Toma los movimientos del "Banco de vocabulario de movimiento" de tu metodología. NO te
+limites a los que ya aparecen en los logs ni repitas los de la última vez que tocó este día.
+Si un movimiento no es de nombre universalmente conocido, incluye en sus "notes" 1-2 líneas
+de cómo ejecutarlo (posición inicial → acción → qué cuidar) y de dónde viene o cómo buscarlo.
 
-PARTE 2 — Hipertrofia dirigida (~10-12 min): objetivo estético secundario declarado del atleta.
-Si el día es LUNES: hombros (ej. Lateral Raise, Rear Delt Fly) + tríceps. Si el día es MIÉRCOLES: pecho
-(ej. Incline DB Press o push-up con carga) + bíceps. Dosis corta, 2-3 ejercicios, rango 10-15 reps —
-es remate estético sobre el volumen indirecto que ya existe (OHP, push-ups, plyo), no bodybuilding.
-Esta parte NO cuenta contra la cuota de "máximo 2 ejercicios de bíceps" que aplica a las sesiones
-de fuerza.
-
-El complemento completo funciona también como el entrenamiento principal del día si el atleta se
-pierde la clase de yoga.
+Si el atleta se pierde la clase, este trabajo funciona como el entrenamiento del día.
 
 ${checkinBlock(checkin)}
 
@@ -282,8 +273,8 @@ El campo "name" de cada ejercicio va siempre en su término original en inglés 
 "Turkish Get-Up"), nunca traducido al español — el resto de los campos (notes, justification) sí va
 en español.
 
-Responde SOLO con un JSON con esta forma exacta (5-8 ejercicios en total entre las dos partes;
-usa "notes" para indicar a qué parte pertenece cada uno):
+Responde SOLO con un JSON con esta forma exacta (usa "notes" para indicar a qué parte del
+trabajo pertenece cada ejercicio):
 {
   "exercises": [{
     "name": string,
@@ -324,11 +315,13 @@ usa "notes" para indicar a qué parte pertenece cada uno):
       type: "yoga",
       week_number: weekNumber,
       exercises: [yogaPlaceholderExercise(plannedDay.summary), ...kbFlow.exercises],
-      justification: `Día de yoga con instructora (no se programa). Complemento de Kettlebell Flow generado para este día: ${kbFlow.justification}`,
+      justification: `Día de yoga con instructora (la clase no se programa). ${kbFlow.justification}`,
       checkin_recommendation: kbFlow.checkin_recommendation ?? null,
     };
   } else {
-    // Friday with no planned session → athletic/conditioning day (structural rule).
+    // Legacy fallback only: blocks generated before 2026-11-30 left Friday
+    // without an entry and relied on this rule. New blocks carry an explicit
+    // "atletico" day wherever the coach placed it, and never reach this branch.
     const isFriday = dayOfWeek(targetDate) === 5;
     const isAthleticDay = !plannedDay && isFriday;
 
@@ -338,36 +331,30 @@ usa "notes" para indicar a qué parte pertenece cada uno):
       ? `El bloque activo indica que este día (día ${dayOffset}, semana ${weekNumber}) es una sesión de tipo "${plannedDay.type}": ${plannedDay.summary}`
       : `No hay un día exacto definido en el bloque para esta fecha; usa el contexto general del bloque y la semana ${weekNumber}.`;
 
+    // These used to hardcode five named lifts and forbid rotating them ("NUNCA se
+    // omiten, sustituyen ni rotan"), plus a mandatory KB finisher on every
+    // strength day. Both overrode the methodology (which rotates the variant per
+    // block and places conditioning by day) and the block plan itself, so every
+    // strength session came out the same no matter what the block said. The
+    // session now follows the plan; the methodology supplies the principles.
     const fuerzaKbReminder =
       plannedDay?.type === "fuerza" || (!plannedDay && !isFriday)
         ? `
-REGLA INNEGOCIABLE — MOVIMIENTOS ANCLA: los 5 movimientos ancla del atleta (Front Squat, Romanian
-Deadlift, Bulgarian Split Squat, Pull-Up, Overhead Press) son la columna vertebral del programa y
-NUNCA se omiten, sustituyen ni rotan por variedad — su consistencia es lo único que permite medir
-progreso real de fuerza bloque a bloque. Día de fuerza INFERIOR: deben aparecer Front Squat,
-Romanian Deadlift y Bulgarian Split Squat. Día de fuerza SUPERIOR: deben aparecer Pull-Up y
-Overhead Press. Front Squat además es el principal estímulo de core bajo carga axial del atleta, y
-el Bulgarian Split Squat es su fuente principal de hipertrofia de cuádriceps: eliminarlos deja dos
-huecos que ningún accesorio cubre.
-
-ORDEN DE RECORTE SI LA SESIÓN SE ALARGA: si el tiempo total no alcanza, recorta en este orden —
-(1) ejercicios de warm-up, (2) accesorios secundarios, (3) tamaño del finisher de conditioning,
-(4) series de los ancla. Los movimientos ancla se recortan en volumen, nunca se eliminan.
-
-REGLA ESTRUCTURAL — DÍAS DE FUERZA: toda sesión de fuerza incluye obligatoriamente un bloque final
-de KB conditioning (10-15 min): KB flow, EMOM, circuit corto, o carry work. Nunca omitir. En semana
-de deload reducir a 1-2 movimientos ligeros.
-
-REGLA DE SESIÓN — SIN EJERCICIOS REPETIDOS: antes de responder, revisa tu lista completa de
-ejercicios y verifica que ningún nombre aparezca dos veces, sin importar la pieza (warm-up, bloque
-principal, finisher, cooldown). Si un movimiento ya está en el warm-up, NO puede volver a aparecer
-en el bloque principal ni en el conditioning: elige otro que cubra esa función. Repetir es volumen
-duplicado sin propósito.
-
-REGLA — DÍA DE FUERZA INFERIOR: cierra con 2 accesorios de hipertrofia dirigida de pierna (~5-6 min,
-10-15 reps): isquio por flexión de rodilla (Leg Curl o Nordic asistido) y pantorrilla (Calf Raise,
-alternando de pie/sentado entre bloques). Son de fatiga sistémica baja y cubren dos huecos reales
-que los compuestos del día no tocan. No los conviertas en un bloque extenso.
+CÓMO LEER EL PLAN DE HOY — DÍA DE FUERZA:
+- Variantes de los patrones de fuerza: usa exactamente la variante que el plan del bloque nombra
+  para cada patrón (sentadilla, bisagra, unilateral, jalón, empuje). La variante se mantiene las 4
+  semanas del bloque para poder progresar carga: no la cambies hoy por variedad. Si el plan no
+  nombra variante para un patrón, usa la que este bloque ya trae en los logs; si tampoco hay, elige
+  una de la tabla de variantes de tu metodología con el equipo que el perfil declara, y dilo.
+- Un patrón que le toca a este día no se omite; si falta tiempo se recorta en este orden: warm-up,
+  accesorios secundarios, tamaño del conditioning, y al final series (nunca el patrón entero).
+- Conditioning, accesorios, hipertrofia dirigida y trabajo de rehab/durabilidad: los que el plan del
+  bloque indique para hoy, en la dosis que indique. Si el plan no lo detalla, decide con tu
+  metodología, la meta vigente y el perfil — no agregues un bloque por costumbre ni lo quites por
+  costumbre.
+- Dentro de lo que el plan deja abierto (accesorios, composición del conditioning, warm-up), no
+  repitas la misma selección de la última vez que tocó este día: revisa los logs y varía.
+- Sin ejercicios repetidos: ningún nombre aparece dos veces en la sesión, sin importar la pieza.
 `
         : "";
 
@@ -390,8 +377,10 @@ ${JSON.stringify(recentLogs ?? [], null, 2)}
 
 ${adjustmentsForPrompt(recentAdjustments)}
 
-Genera el detalle de ejercicios para sesiones de tipo "fuerza" y "atletico". Running puede llevar
-indicaciones de ritmo/atención articular en lugar de lista de ejercicios.
+Genera el detalle de todo lo que el resumen del día indique. En un día de carrera, la carrera va
+como un ejercicio con su indicación de ritmo, distancia o estructura (intervalos, tempo, suave); y
+si el resumen o el perfil incluyen trabajo de gym ese día (complemento corto, accesorios, rehab),
+genera también esos ejercicios — no los omitas por ser día de carrera.
 
 Para cada ejercicio indica también el tiempo de descanso entre series (rest_seconds) y la forma en que
 se mide (measure: "reps" para repeticiones, "time" para tiempo sostenido como planchas/holds, "distance"
@@ -413,7 +402,9 @@ va en español.
 Antes de escribir "justification", compara lo planeado en el bloque contra lo que los logs recientes
 dicen que realmente pasó (RPE, notas por ejercicio, dolor, sensación reportada) y decide explícitamente
 si esta sesión mantiene el plan del bloque intacto o si ajusta algo puntual (peso, volumen, ejercicio) —
-di cuál de las dos y por qué, con evidencia concreta de los logs, no una frase genérica.
+di cuál de las dos y por qué, con evidencia concreta de los logs, no una frase genérica. Si ves algo
+que el atleta debería saber o cambiar (una carga que ya le queda corta, un patrón que se le está
+cayendo, una molestia que se repite), dilo en una línea al final.
 
 Responde SOLO con un JSON con esta forma exacta:
 {

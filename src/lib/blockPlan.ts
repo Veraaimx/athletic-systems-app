@@ -159,60 +159,53 @@ export function adjustmentsForPrompt(adjustments: DayAdjustment[]): string {
 const SUNDAY_REST_SUMMARY =
   "Descanso completo. Sin entrenamiento programado — la adaptación pasa aquí, no solo bajo la barra.";
 
-// Yoga is a real, non-negotiable weekly commitment (instructor-led class —
-// see docs/04-athlete-profile.md) that always falls on Monday and Wednesday,
-// regardless of which real weekday the block happens to start on. Sunday is the
-// athlete's full rest day, equally non-negotiable. The model reasons about a
-// Mon-Sun template but is never told today's actual weekday, so the `day_offset`
-// values it proposes can land on any real day. Rather than rely on prompting
-// alone for hard constraints, enforce them deterministically: walk each week's
-// 7 real calendar days and slot yoga into whichever land on Monday/Wednesday and
-// rest onto Sunday, filling the rest with the model's other sessions in their
-// original relative order.
+// The week belongs to the coach, not to this function. An earlier version
+// pinned yoga to Monday/Wednesday and re-dealt every other session into the
+// remaining days in order — which meant the engine could not build any other
+// week (yoga three days, a gym session on a class day, a run day with a short
+// complement) even when the athlete's profile asked for it: whatever it
+// proposed got shuffled back into one hardcoded template. Fixed weekly
+// commitments are facts about an athlete; they live in the profile and the
+// prompt, and the model places them.
 //
-// Sunday is protected, not merely preferred. An earlier version fell back to
-// "put whatever is left here" when the model returned no `descanso` session,
-// which silently produced Monday-through-Sunday blocks. Now a missing rest day
-// is synthesized and any surplus session is dropped: a 7th session the athlete
-// was never going to do is worse than a 6-session week.
+// What stays deterministic is only what must never depend on a model call:
+//   - every session sits on a real day of its own week, one per day;
+//   - Sunday is rest (the default rest day; the athlete can still override it
+//     per day from the UI, which records an 'extra' adjustment);
+//   - a missing rest day is synthesized and a surplus session is dropped: a 7th
+//     session the athlete was never going to do is worse than a 6-session week.
 export function enforceWeekStructure(plan: BlockPlan, startDateISO: string) {
   const startDow = new Date(startDateISO + "T00:00:00Z").getUTCDay(); // 0=Sun..6=Sat
 
   for (const week of plan.weeks) {
     if (!Array.isArray(week?.sessions)) continue; // malformed week from the model — skip rather than crash
     const weekStart = (week.week_number - 1) * 7 + 1;
+    const offsets = Array.from({ length: 7 }, (_, i) => weekStart + i);
+    const isSundayOffset = (o: number) => (startDow + (o - 1)) % 7 === 0;
     const sorted = [...week.sessions].sort((a, b) => a.day_offset - b.day_offset);
-    const yoga = sorted.filter((s) => s.type === "yoga");
-    const rest = sorted.filter((s) => s.type === "descanso");
-    const other = sorted.filter((s) => s.type !== "yoga" && s.type !== "descanso");
-    const rebuilt: typeof week.sessions = [];
+    const sundayRest = sorted.find((s) => s.type === "descanso" && isSundayOffset(s.day_offset));
+    const byDay = new Map<number, BlockDaySession>();
+    const homeless: BlockDaySession[] = [];
 
-    for (let i = 0; i < 7; i++) {
-      const dayOffset = weekStart + i;
-      const dow = (startDow + (dayOffset - 1)) % 7;
-      const isYogaDay = dow === 1 || dow === 3; // Monday or Wednesday
-      const isRestDay = dow === 0; // Sunday — explicit full rest day
-
-      if (isRestDay) {
-        // Always rest, whatever the model proposed. Synthesize the entry if it
-        // didn't return one so the day is explicit in the plan instead of a hole.
-        rebuilt.push(
-          rest.length
-            ? { ...rest.shift()!, day_offset: dayOffset }
-            : { day_offset: dayOffset, type: "descanso", summary: SUNDAY_REST_SUMMARY }
-        );
-        continue;
+    for (const o of offsets) {
+      if (isSundayOffset(o)) {
+        byDay.set(o, sundayRest ? { ...sundayRest, day_offset: o } : { day_offset: o, type: "descanso", summary: SUNDAY_REST_SUMMARY });
       }
-      if (isYogaDay && yoga.length) {
-        rebuilt.push({ ...yoga.shift()!, day_offset: dayOffset });
-      } else if (other.length) {
-        rebuilt.push({ ...other.shift()!, day_offset: dayOffset });
-      } else if (yoga.length) {
-        rebuilt.push({ ...yoga.shift()!, day_offset: dayOffset });
-      }
-      // Nothing left to place → the day stays free. Better an empty slot than
-      // borrowing from Sunday.
     }
-    week.sessions = rebuilt;
+    for (const s of sorted) {
+      if (s === sundayRest) continue;
+      const inWeek = offsets.includes(s.day_offset);
+      if (inWeek && !byDay.has(s.day_offset)) byDay.set(s.day_offset, s);
+      // A second rest day that lost its slot isn't worth relocating.
+      else if (s.type !== "descanso") homeless.push(s);
+    }
+    // Sessions the model put on Sunday, on a taken day, or outside the week keep
+    // their relative order and take the first free days.
+    for (const s of homeless) {
+      const free = offsets.find((o) => !byDay.has(o));
+      if (free === undefined) break;
+      byDay.set(free, { ...s, day_offset: free });
+    }
+    week.sessions = offsets.filter((o) => byDay.has(o)).map((o) => byDay.get(o)!);
   }
 }

@@ -280,21 +280,32 @@ export async function POST() {
   const prompt = `
 Genera la propuesta del SIGUIENTE bloque de 4 semanas para este atleta.
 
-El bloque arranca el ${assumedStartDate} (lunes). "day_offset: 1" de la
-Semana 1 corresponde a ese lunes. Nota:
-el día exacto en que caen las sesiones de yoga se corrige automáticamente después
-de tu respuesta (siempre caen en lunes/miércoles reales, sin importar qué day_offset
-les asignes), así que no necesitas hacer ese cálculo de calendario tú mismo — solo
-incluye 2 sesiones de yoga por semana en el orden que tengan sentido dentro de tu plan.
-Incluye también 1 sesión type "descanso" por semana (cae automáticamente en domingo):
-su summary es breve — descanso completo, sin entrenamiento programado. El domingo es
-descanso innegociable: nunca propongas 7 días de entrenamiento en una semana. Marca además
-1-2 sesiones de la semana como flexibles en su summary (candidatas a saltarse sin
-penalidad si la semana real solo da para 4-5 días — la disponibilidad real del atleta).
-NUNCA marques como flexible una sesión de medición (benchmark, test cronometrado o
-cualquier sesión que la meta vigente nombre como instrumento para medir el ciclo):
-esas no se saltan, se mueven de día. Marcar una medición como opcional destruye la
-comparación que el ciclo entero necesita.
+El bloque arranca el ${assumedStartDate}, que es lunes. En cada semana el primer
+day_offset es lunes y el séptimo es domingo (Semana 1: 1-7, Semana 2: 8-14, Semana 3:
+15-21, Semana 4: 22-28).
+
+LA SEMANA LA ARMAS TÚ. No hay una plantilla fija: constrúyela a partir de los compromisos
+fijos que declare el perfil y la meta vigente (clases con horario, días en que el atleta
+ya corre o sale por su cuenta, equipo disponible, días reales por semana) y del reparto
+de capacidades que esa meta pide. Si el perfil y la meta no dicen nada sobre un día,
+decide tú con la metodología.
+
+Cómo escribir cada día:
+- Una sola entrada por día. Si un día combina dos cosas (una clase de yoga con
+  instructora y una sesión de gym; una carrera y un bloque corto de gym), descríbelas
+  juntas en el mismo summary, en el orden en que ocurren.
+- El "type" es el del trabajo principal que TÚ programas ese día: "fuerza", "atletico"
+  (conditioning, potencia, agilidad, coordinación), "running", o "yoga" solo cuando el
+  día es la clase más, como mucho, un complemento corto. La clase de yoga nunca se
+  programa: se menciona.
+- Nombra en el summary la variante concreta de cada patrón de fuerza del día (ej. "Back
+  Squat", no "sentadilla"): la sesión diaria usa exactamente la que quede escrita aquí.
+- Incluye 1 sesión type "descanso" por semana, en domingo: descanso completo. Nunca
+  propongas 7 días de entrenamiento.
+- Marca en el summary 1-2 sesiones por semana como flexibles (candidatas a saltarse sin
+  penalidad si la semana real da para menos días). NUNCA marques como flexible una
+  sesión de medición (benchmark, test cronometrado o cualquier sesión que la meta nombre
+  como instrumento del ciclo): esas no se saltan, se mueven de día.
 
 Perfil del atleta (JSON):
 ${JSON.stringify(profile?.data ?? {}, null, 2)}
@@ -344,16 +355,27 @@ decidir volumen y recuperación. Menciona en "focus_notes" cualquier cambio de e
 esta razón.
 
 Nota sobre las sesiones de yoga en el historial de arriba: el detalle
-movimiento-por-movimiento del complemento KB fue omitido a propósito, no es un
-error de datos. Los días de yoga son de baja fatiga sistémica (movilidad/
-respiración, no un WOD) y son el lugar más seguro del bloque para introducir
-vocabulario nuevo del banco de movimiento — no compites por recuperación con
-nada ahí. No repitas por inercia los mismos movimientos KB de bloques
-anteriores en estos días: usa esta oportunidad para explorar categorías del
-banco poco usadas, en especial rotación de torso y core/control lumbar (la
-prioridad #1 declarada del atleta es estabilidad lumbar). La cuota mínima de
-variedad del bloque (3-4 movimientos nuevos, ver metodología) debe cumplirse
-principalmente aquí, no solo en el conditioning de fuerza/atlético.
+movimiento-por-movimiento de sus complementos fue omitido a propósito, no es un
+error de datos — se quitó para que no lo copies. No repitas por inercia los
+movimientos de bloques anteriores.
+
+VARIEDAD Y ROTACIÓN — es la queja principal del atleta: los bloques se sentían
+repetidos. Antes de responder, compara tu propuesta contra el bloque anterior y
+verifica las reglas de tu metodología ("Cuota mínima de variedad", "Reglas de la
+rotación de fuerza"), con los números que ahí aparecen:
+- los movimientos nuevos del banco que este bloque introduce, repartidos en toda
+  la semana y no concentrados en un solo día;
+- ninguna pieza de conditioning con la misma composición que una del bloque
+  anterior;
+- qué patrones de fuerza cambian de variante (dentro del máximo permitido) y cuáles
+  conservan su movimiento testigo.
+Si no cumples alguna, corrige el plan antes de responder. Declara en "focus_notes"
+qué rotó, qué quedó como testigo y qué movimientos son nuevos.
+
+ASESORA. En "focus_notes" incluye además, si aplica: los huecos que ves en lo que
+el atleta hace o pide, lo que cambiaste respecto a lo que él esperaría y por qué,
+y cualquier decisión suya que convenga revisar. Es una propuesta que él aprueba:
+tiene que poder entender tu criterio, no solo recibir un calendario.
 
 Antes de fijar la Semana 1, sigue la sección "Cuándo la Semana 1 no es Reentrada" de
 tu metodología de programación: evalúa con la evidencia de arriba (adherencia, dolor
@@ -363,8 +385,8 @@ Reentrada cuando el resto de la evidencia lo permite) si la Semana 1 debe ser
 Reentrada o si hay evidencia suficiente para proponer que empiece en nivel de Carga.
 Cualquiera que sea tu decisión, explica en "focus_notes" la evidencia concreta que la
 sostiene — esto se le muestra al atleta como propuesta antes de que decida activarla.
-Sé concreto y conciso (máximo ~200 palabras): evidencia y decisión, no un ensayo — el
-resto del presupuesto de la respuesta es para las 4 semanas completas de sesiones.
+Sé concreto (máximo ~300 palabras en "focus_notes"): evidencia y decisión, no un ensayo —
+el resto del presupuesto de la respuesta es para las 4 semanas completas de sesiones.
 
 Responde SOLO con un JSON con esta forma exacta:
 {
@@ -373,7 +395,7 @@ Responde SOLO con un JSON con esta forma exacta:
     {
       "week_number": 1,
       "label": "Reentrada" | "Carga" | "Intensificación" | "Deload Inteligente",
-      "sessions": [{ "day_offset": number, "type": "fuerza"|"running"|"yoga"|"descanso", "summary": string }]
+      "sessions": [{ "day_offset": number, "type": "fuerza"|"atletico"|"running"|"yoga"|"descanso", "summary": string }]
     }
   ]
 }
@@ -423,7 +445,7 @@ export async function PUT(request: Request) {
   const { proposal } = await request.json();
   const startDate = nextMonday(todayISO());
   // Re-run in case the proposal was generated on a different day than it's being
-  // activated on — keeps yoga on real Monday/Wednesday and Sunday on rest either way.
+  // activated on — keeps every session on a real day of its week and Sunday on rest either way.
   enforceWeekStructure(proposal, startDate);
 
   await supabase.from("blocks").update({ status: "closed" }).eq("status", "active");

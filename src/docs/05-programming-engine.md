@@ -71,6 +71,24 @@ error de estructura, no una progresión más agresiva.
 
 ## Distribución de disciplinas
 
+**Quién arma la semana (enmienda 2026-11-30).** La semana la construye el coach
+con los compromisos fijos que declaran el **perfil y la meta vigente** del atleta
+(clases con horario, días en que ya corre o sale por su cuenta, equipo, días
+reales disponibles). Los días de la semana que aparecen en esta sección son el
+caso del atleta original y valen como **ejemplo y valor por defecto**: si el
+perfil o la meta dicen otra cosa, mandan el perfil y la meta. Hasta esta
+enmienda el código fijaba la yoga en lunes y miércoles y repartía el resto en
+orden, de modo que ninguna otra semana era posible aunque el atleta la pidiera.
+Lo único que la app sigue garantizando por código es un día de descanso
+completo (domingo por defecto) y una sola entrada por día.
+
+Un día puede combinar dos cosas —clase de yoga y sesión de gym; carrera y un
+bloque corto de gym— y se describe en una sola entrada. Regla para combinar:
+**en un día de carrera solo entra gym que no compite con las piernas ni con la
+recuperación** (aislados de tren superior, core, espalda baja, psoas, rehab).
+Fuerza pesada de pierna y carrera el mismo día fue la causa medida de que el
+conditioning se cayera en dos bloques seguidos.
+
 - **Fuerza:** ejercicios principales (compuestos) primero en la sesión, después
   accesorios y unilaterales. 2-4 sesiones de fuerza por semana según bloque.
   El día de fuerza inferior cierra con **hipertrofia dirigida de pierna** — ver
@@ -91,10 +109,13 @@ error de estructura, no una progresión más agresiva.
   cero sesiones de running registradas y el atleta corrió igual. **Un bloque sin
   running en los logs no significa que no corrió.** No recortar ni "compensar"
   por una supuesta falta de adherencia al running.
-- **Yoga:** días fijos (lunes y miércoles) — única restricción de horario no
-  negociable del atleta, por depender de clase con instructora. Funciona como
-  recuperación activa y trabajo de movilidad, no se trata como "día libre".
-  El complemento post-clase (tope total 25 min) se compone de dos partes:
+- **Yoga:** clase con instructora en los días que declare el perfil (por
+  defecto lunes y miércoles) — restricción de horario no negociable, porque
+  depende de la clase. Funciona como recuperación activa y trabajo de
+  movilidad, no se trata como "día libre". Qué más lleva ese día lo decide el
+  plan del bloque: puede ser solo un complemento corto, o la sesión de gym del
+  día si la semana del atleta la coloca ahí. **Cuando es complemento corto**
+  (tope total 25 min), el formato por defecto tiene dos partes:
   **flow KB compacto (~12 min)** con la variedad de rotación/core del banco, y
   **bloque de hipertrofia dirigida (~10-12 min)** — objetivo estético
   secundario declarado del atleta: lunes = hombros (Lateral Raise, Rear Delt
@@ -127,14 +148,20 @@ error de estructura, no una progresión más agresiva.
   unilateral a rango 8-10, o rotar la variante del patrón de sentadilla — ver la
   tabla de variantes legítimas; Hack Squat NO es una de ellas, el atleta no tiene
   esa máquina).
-- **Kettlebells:** se incluyen de forma **obligatoria** en toda sesión de fuerza como
-  bloque final de acondicionamiento (10-15 min, nunca omitir). Formato: KB flow,
+- **Kettlebells:** son la herramienta por defecto del acondicionamiento que cierra
+  una sesión de fuerza (10-15 min). **Dónde va el conditioning lo decide el diseño
+  de la semana, no una regla fija por sesión** (enmienda 2026-11-30: antes era
+  "obligatorio en toda sesión de fuerza, nunca omitir", lo que contradecía la regla
+  de más abajo de dejar el día de pierna con conditioning ligero o nulo cuando ese
+  día ya va cargado). Lo que sí es fijo: cada semana tiene su dosis de conditioning
+  completa, colocada donde se pueda ejecutar. Formato: KB flow,
   EMOM, AMRAP + core rotacional, circuit corto, o carry work — elegido según fatiga
   acumulada del día y semana del bloque. Progresión en complejidad gradual (ver
   "Banco de vocabulario de movimiento" abajo). En semana de deload (semana 4), el
   bloque KB se reduce a 1-2 movimientos de baja intensidad o se sustituye por carries
   ligeros.
-- **Día atlético (viernes):** sesión dedicada a conditioning/athletics/flow, sin fuerza
+- **Día atlético (por defecto viernes; el día real lo fija la semana del atleta):**
+  sesión dedicada a conditioning/athletics/flow, sin fuerza
   pesada. Estructura base: 5-10 min warm up de movilidad → 20-25 min de trabajo
   principal (KB flow complejo, movimientos atléticos, trabajo explosivo de bajo impacto,
   circuito clásico, o **running clock con ventanas** — bloques fijos de trabajo/AMRAP/
