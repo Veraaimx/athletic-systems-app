@@ -155,10 +155,14 @@ export async function POST(request: Request) {
 
   // Idempotent: a date that already has a session returns it instead of burning
   // another engine call and leaving a duplicate row that shadows the first.
+  // Scoped to the active block: when a new block is activated mid-week, a
+  // session generated earlier for the same date under the previous block must
+  // not shadow the new plan's session for that day.
   const { data: existing } = await supabase
     .from("sessions")
     .select("*")
     .eq("date", targetDate)
+    .eq("block_id", block.id)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -485,6 +489,35 @@ export async function GET(request: Request) {
   const target = resolveTargetDate(requested);
   if ("error" in target) {
     return NextResponse.json({ error: target.error }, { status: target.status });
+  }
+
+  // Same scoping as POST: show the active block's session for the date, not a
+  // leftover from a block that was replaced mid-week. Dates outside any active
+  // block (history) fall back to whatever session exists for that day.
+  const { data: activeBlock } = await supabase
+    .from("blocks")
+    .select("id")
+    .eq("status", "active")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (activeBlock) {
+    const { data: inBlock, error: inBlockError } = await supabase
+      .from("sessions")
+      .select("*")
+      .eq("date", target.date)
+      .eq("block_id", activeBlock.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (inBlockError) return NextResponse.json({ error: inBlockError.message }, { status: 500 });
+    if (inBlock) return NextResponse.json(inBlock);
+    const { data: blockRow } = await supabase.from("blocks").select("start_date").eq("id", activeBlock.id).maybeSingle();
+    // Inside the active block's 28 days with no session of its own: nothing yet.
+    if (blockRow?.start_date && target.date >= blockRow.start_date && target.date < addDaysISO(blockRow.start_date, 28)) {
+      return NextResponse.json(null);
+    }
   }
 
   const { data, error } = await supabase
