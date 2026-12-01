@@ -1,11 +1,20 @@
 import fs from "fs";
 import path from "path";
 
+// 04-athlete-profile.md is deliberately NOT loaded. It is a snapshot of one
+// athlete's profile written by hand on 2026-07-10, and it was being injected
+// into the system prompt of every call as part of the "constitution" — while
+// the live profile (athlete_profile.data, edited in /profile) travels in the
+// user message. The engine was reading two profiles that disagreed: the stale
+// one still said yoga only Monday/Wednesday, running 1-2 times with no fixed
+// days, and recomposition as a pillar, months after the athlete changed all
+// three. A frozen copy framed as methodology outweighs live data framed as
+// input. The live profile is the only profile; the file stays in docs/ as the
+// reference for what a profile should cover.
 const DOC_FILES = [
   "01-athletic-systems-manifesto.md",
   "02-athletic-systems-engine.md",
   "03-coach-behavior.md",
-  "04-athlete-profile.md",
   "05-programming-engine.md",
 ];
 
